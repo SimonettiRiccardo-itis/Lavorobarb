@@ -1,0 +1,772 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Biblioteca API",
+    "version": "1.0.0",
+    "description": "API RESTful per la gestione del catalogo dei libri della biblioteca d'istituto e dei relativi prestiti."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000"
+    }
+  ],
+  "security": [
+    {
+      "ApiKey": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Libri"
+    },
+    {
+      "name": "Prestiti"
+    }
+  ],
+  "paths": {
+    "/libri": {
+      "get": {
+        "tags": [
+          "Libri"
+        ],
+        "summary": "Elenco di tutti i libri",
+        "parameters": [
+          {
+            "name": "autore",
+            "in": "query",
+            "required": false,
+            "description": "Filtra per autore (contiene, senza distinzione maiuscole/minuscole)",
+            "schema": {
+              "type": "string",
+              "example": "eco"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Elenco dei libri",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Libro"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API key mancante o non valida (solo se l'autenticazione è attiva)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Libri"
+        ],
+        "summary": "Crea un nuovo libro",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LibroInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Libro creato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Libro"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "URL della nuova risorsa",
+                "schema": {
+                  "type": "string",
+                  "example": "/libri/3"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dati non validi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API key mancante o non valida (solo se l'autenticazione è attiva)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/libri/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Id del libro",
+          "schema": {
+            "type": "integer",
+            "example": 1
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Libri"
+        ],
+        "summary": "Dettaglio di un libro",
+        "responses": {
+          "200": {
+            "description": "Il libro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Libro"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API key mancante o non valida (solo se l'autenticazione è attiva)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Libro non trovato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Libri"
+        ],
+        "summary": "Sostituisce un libro esistente",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LibroCompleto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Libro sostituito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Libro"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dati non validi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API key mancante o non valida (solo se l'autenticazione è attiva)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Libro non trovato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Libri"
+        ],
+        "summary": "Aggiorna parzialmente un libro",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LibroPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Libro aggiornato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Libro"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dati non validi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API key mancante o non valida (solo se l'autenticazione è attiva)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Libro non trovato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Libri"
+        ],
+        "summary": "Elimina un libro (e i suoi prestiti)",
+        "responses": {
+          "204": {
+            "description": "Eliminato, nessun contenuto"
+          },
+          "401": {
+            "description": "API key mancante o non valida (solo se l'autenticazione è attiva)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Libro non trovato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/libri/{id}/prestiti": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Id del libro",
+          "schema": {
+            "type": "integer",
+            "example": 1
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Prestiti"
+        ],
+        "summary": "Prestiti di un libro",
+        "responses": {
+          "200": {
+            "description": "Elenco dei prestiti",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Prestito"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API key mancante o non valida (solo se l'autenticazione è attiva)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Libro non trovato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Prestiti"
+        ],
+        "summary": "Registra un prestito",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrestitoInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Prestito registrato; il libro diventa non disponibile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Prestito"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dati non validi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API key mancante o non valida (solo se l'autenticazione è attiva)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Libro non trovato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Libro non disponibile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/libri/{id}/prestiti/{idPrestito}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Id del libro",
+          "schema": {
+            "type": "integer",
+            "example": 1
+          }
+        },
+        {
+          "name": "idPrestito",
+          "in": "path",
+          "required": true,
+          "description": "Id del prestito",
+          "schema": {
+            "type": "integer",
+            "example": 1
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Prestiti"
+        ],
+        "summary": "Dettaglio di un prestito",
+        "responses": {
+          "200": {
+            "description": "Il prestito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Prestito"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API key mancante o non valida (solo se l'autenticazione è attiva)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Libro o prestito non trovato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Prestiti"
+        ],
+        "summary": "Registra la restituzione",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Restituzione"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Prestito chiuso; il libro torna disponibile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Prestito"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dati non validi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "API key mancante o non valida (solo se l'autenticazione è attiva)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Libro o prestito non trovato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Prestito già restituito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errore"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key",
+        "description": "Richiesta solo se il server è avviato con --api-key o API_KEY"
+      }
+    },
+    "schemas": {
+      "Libro": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "titolo": {
+            "type": "string",
+            "example": "Il nome della rosa"
+          },
+          "autore": {
+            "type": "string",
+            "example": "Umberto Eco"
+          },
+          "anno": {
+            "type": "integer",
+            "example": 1980
+          },
+          "disponibile": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "LibroInput": {
+        "type": "object",
+        "required": [
+          "titolo",
+          "autore",
+          "anno"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "titolo": {
+            "type": "string",
+            "minLength": 1,
+            "example": "I promessi sposi"
+          },
+          "autore": {
+            "type": "string",
+            "minLength": 1,
+            "example": "A. Manzoni"
+          },
+          "anno": {
+            "type": "integer",
+            "minimum": 1000,
+            "description": "Tra 1000 e l'anno corrente",
+            "example": 1827
+          },
+          "disponibile": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "LibroCompleto": {
+        "type": "object",
+        "required": [
+          "titolo",
+          "autore",
+          "anno",
+          "disponibile"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "titolo": {
+            "type": "string",
+            "minLength": 1,
+            "example": "Il nome della rosa"
+          },
+          "autore": {
+            "type": "string",
+            "minLength": 1,
+            "example": "U. Eco"
+          },
+          "anno": {
+            "type": "integer",
+            "minimum": 1000,
+            "example": 1980
+          },
+          "disponibile": {
+            "type": "boolean",
+            "example": false
+          }
+        }
+      },
+      "LibroPatch": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": false,
+        "properties": {
+          "titolo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "autore": {
+            "type": "string",
+            "minLength": 1
+          },
+          "anno": {
+            "type": "integer",
+            "minimum": 1000
+          },
+          "disponibile": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "Prestito": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "libroId": {
+            "type": "integer",
+            "example": 1
+          },
+          "utente": {
+            "type": "string",
+            "example": "Mario Rossi"
+          },
+          "dataPrestito": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dataRestituzione": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "PrestitoInput": {
+        "type": "object",
+        "required": [
+          "utente"
+        ],
+        "properties": {
+          "utente": {
+            "type": "string",
+            "minLength": 1,
+            "example": "Mario Rossi"
+          }
+        }
+      },
+      "Restituzione": {
+        "type": "object",
+        "required": [
+          "restituito"
+        ],
+        "properties": {
+          "restituito": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        }
+      },
+      "Errore": {
+        "type": "object",
+        "properties": {
+          "errore": {
+            "type": "string",
+            "example": "Libro non trovato"
+          },
+          "dettagli": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}
